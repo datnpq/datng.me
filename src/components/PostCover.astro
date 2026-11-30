@@ -1,8 +1,10 @@
 ---
 /**
- * Feature image of a post. Uses `ogImage` when the post has one, otherwise
- * draws a Blog 360-style cover (gradient + sparkles + emoji) so every entry
- * gets a picture.
+ * Feature image of a post, framed like a printed photo on a 2006-era blog.
+ * Uses `ogImage` when the post has one; otherwise draws a cover the way
+ * people did back then: a flat tiled background, WordArt text, a kaomoji,
+ * a "© datng.me" watermark and an orange digital-camera date stamp.
+ * No smooth gradients, no rounded corners, no color emoji.
  */
 import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
@@ -17,40 +19,41 @@ type Props = {
 };
 
 const { post, class: cls = "", sizes = "(min-width: 640px) 12rem, 100vw", eager = false } = Astro.props;
-const { ogImage, tags, category, title } = post.data;
+const { ogImage, tags, category, title, pubDatetime } = post.data;
 
-const TAG_EMOJI: [string[], string][] = [
-  [["hoai-niem", "web-archive", "facebook"], "📼"],
-  [["ai", "agent", "claude-code", "gemini"], "🤖"],
-  [["tam-linh", "ghi-chep"], "🔮"],
-  [["giao-duc", "ar", "realitech"], "🎓"],
-  [["home-lab", "proxmox", "digital-twin", "threejs"], "🏠"],
-  [["vps", "linux", "ssh", "nginx"], "🖥️"],
-  [["dns", "ten-mien"], "🌐"],
-  [["bao-mat"], "🔒"],
-  [["wordpress"], "📝"],
-  [["shibaqr", "side-project", "multicloud"], "🧪"],
-  [["astro", "blogging", "cloudflare"], "✍️"],
-  [["web-audio"], "🎵"],
+// Text faces, the way we decorated entries before emoji existed.
+const KAOMOJI: [string[], string][] = [
+  [["hoai-niem", "web-archive", "facebook"], "(T_T)"],
+  [["ai", "agent", "claude-code", "gemini"], "[o_o]"],
+  [["tam-linh", "ghi-chep"], "(-_-)zZ"],
+  [["giao-duc", "ar", "realitech"], "\\(^o^)/"],
+  [["bao-mat", "ssh"], "(¬_¬)"],
+  [["vps", "linux", "nginx", "dns", "ten-mien", "wordpress"], "(o.O)"],
+  [["home-lab", "proxmox", "digital-twin", "threejs"], "(*^_^*)"],
+  [["shibaqr", "side-project", "multicloud"], "(^_~)"],
+  [["web-audio"], "♪(^o^)♪"],
 ];
-
+const face = KAOMOJI.find(([keys]) => tags.some(t => keys.includes(t)))?.[1] ?? "(^_^)";
 const cat = getCategory(category);
-const emoji =
-  cat?.icon ?? TAG_EMOJI.find(([keys]) => tags.some(t => keys.includes(t)))?.[1] ?? "✨";
 const label = cat?.name ?? (tags[0] ?? "blog").replace(/-/g, " ");
 
-const PALETTES = [
-  ["#ff6fb5", "#8e5cff"],
-  ["#36d1dc", "#5b86e5"],
-  ["#f7971e", "#ffd200"],
-  ["#11998e", "#38ef7d"],
-  ["#fc5c7d", "#6a82fb"],
-  ["#ee0979", "#ff6a00"],
-  ["#8360c3", "#2ebf91"],
+// Flat tiles: [background, pattern color, WordArt fill].
+const TILES = [
+  { name: "dots", bg: "#ff66cc", fg: "#ffffff", fill: "#ffff00" },
+  { name: "stripes", bg: "#66ccff", fg: "#ffffff", fill: "#ffffff" },
+  { name: "checks", bg: "#ccff66", fg: "#99cc33", fill: "#ff3399" },
+  { name: "stars", bg: "#000033", fg: "#ffffff", fill: "#ffcc00" },
+  { name: "gingham", bg: "#ffccff", fg: "#cc66cc", fill: "#ffffff" },
+  { name: "stripes", bg: "#ff9900", fg: "#ffcc00", fill: "#ffffff" },
+  { name: "dots", bg: "#9966ff", fg: "#ccb3ff", fill: "#ffff66" },
 ];
 let h = 2166136261;
 for (const ch of post.id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
-const [c1, c2] = PALETTES[h % PALETTES.length];
+const tile = TILES[h % TILES.length];
+
+const d = new Date(pubDatetime);
+const pad = (n: number) => String(n).padStart(2, "0");
+const stamp = `'${pad(d.getFullYear() % 100)} ${pad(d.getMonth() + 1)} ${pad(d.getDate())}`;
 const hasImage = typeof ogImage === "object" || (typeof ogImage === "string" && ogImage.trim() !== "");
 ---
 
@@ -70,69 +73,137 @@ const hasImage = typeof ogImage === "object" || (typeof ogImage === "string" && 
         <img src={ogImage as string} alt="" loading={eager ? "eager" : "lazy"} class="h-full w-full object-cover" />
       )
     ) : (
-      <div class="cover-gen" style={`--c1:${c1};--c2:${c2}`} title={title}>
-        <span class="cover-emoji">{emoji}</span>
-        <span class="cover-label">~*~ {label} ~*~</span>
+      <div class:list={["cover-gen", `tile-${tile.name}`]} style={`--bg:${tile.bg};--fg:${tile.fg};--fill:${tile.fill}`} title={title}>
+        <span class="cover-face">{face}</span>
+        <span class="cover-wordart">{label}</span>
+        <span class="cover-deco">♥•*¨*•.¸¸♪</span>
+        <span class="cover-mark">© datng.me</span>
+        <span class="cover-stamp">{stamp}</span>
       </div>
     )
   }
 </div>
 
 <style is:global>
+  /* Printed-photo frame: white border, thin grey edge, hard shadow. */
   .post-cover {
+    container-type: inline-size;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
-    aspect-ratio: 16 / 9;
-    background: var(--color-muted, #eee);
+    padding: 4px;
+    background: #fff;
+    border: 1px solid #999;
+    box-shadow: 3px 3px 0 #0003;
   }
-  .post-cover img {
-    transition: transform 0.3s;
+  .post-cover > img,
+  .post-cover > .cover-gen {
+    height: 100%;
+    width: 100%;
   }
-  a:hover .post-cover img,
-  .post-cover:hover img {
-    transform: scale(1.04);
+  a:hover .post-cover {
+    border-color: #ff3399;
   }
   .cover-gen {
     position: relative;
     display: flex;
-    height: 100%;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.25rem;
-    background:
-      radial-gradient(circle at 18% 25%, #fff9 0 2px, transparent 3px),
-      radial-gradient(circle at 78% 18%, #fff8 0 1.5px, transparent 2.5px),
-      radial-gradient(circle at 62% 78%, #fff9 0 2px, transparent 3px),
-      radial-gradient(circle at 30% 82%, #fff7 0 1.5px, transparent 2.5px),
-      radial-gradient(circle at 88% 60%, #fff8 0 1px, transparent 2px),
-      linear-gradient(135deg, var(--c1), var(--c2));
+    gap: 0.15rem;
+    overflow: hidden;
+    border: 1px solid #0004;
+    background-color: var(--bg);
+    font-family: Tahoma, Verdana, Arial, sans-serif;
+    text-align: center;
+  }
+  /* Tiles drawn with hard stops so they read as a repeating GIF, not a gradient. */
+  .tile-dots {
+    background-image: radial-gradient(var(--fg) 22%, transparent 23%);
+    background-size: 14px 14px;
+  }
+  .tile-stripes {
+    background-image: repeating-linear-gradient(90deg, var(--fg) 0 6px, transparent 6px 14px);
+  }
+  .tile-checks {
+    background-image: conic-gradient(var(--fg) 25%, transparent 0 50%, var(--fg) 0 75%, transparent 0);
+    background-size: 16px 16px;
+  }
+  .tile-gingham {
+    background-image:
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--fg) 45%, transparent) 0 6px, transparent 6px 12px),
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--fg) 45%, transparent) 0 6px, transparent 6px 12px);
+  }
+  .tile-stars::before {
+    content: "* · ✦ · * · ✦ · * · ✦ · * · ✦ · * · ✦ · * · ✦ · * · ✦ · * · ✦ · * · ✦ · * · ✦";
+    position: absolute;
+    inset: 0;
+    color: var(--fg);
+    font-size: 11px;
+    line-height: 22px;
+    letter-spacing: 6px;
+    word-spacing: 4px;
+    opacity: 0.7;
+    overflow: hidden;
+  }
+  .cover-gen > span {
+    position: relative;
+  }
+  .cover-face {
+    padding: 0 0.35em;
+    background: #fff;
+    border: 1px solid #000;
+    color: #000;
+    font: bold clamp(0.7rem, 6cqi, 1.3rem) "Courier New", monospace;
+  }
+  /* WordArt: chunky font, solid fill, black outline, hard drop shadow. */
+  .cover-wordart {
+    max-width: 92%;
+    color: var(--fill);
+    font: italic 900 clamp(1rem, 11cqi, 2.6rem) / 1.05 "Arial Black", Impact, sans-serif;
+    letter-spacing: -0.02em;
+    text-shadow:
+      -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000,
+      3px 3px 0 #000;
+    transform: skewY(-4deg);
+  }
+  .cover-deco {
     color: #fff;
-    text-shadow: 0 1px 2px #0005;
+    font-size: clamp(0.6rem, 4.5cqi, 0.95rem);
+    text-shadow: 1px 1px 0 #000;
   }
-  .cover-emoji {
-    font-size: clamp(2.25rem, 16cqi, 5.5rem);
-    line-height: 1;
-    filter: drop-shadow(0 2px 3px #0004);
-    transition: transform 0.3s;
+  .cover-mark {
+    position: absolute !important;
+    left: 5px;
+    bottom: 3px;
+    color: #fff;
+    font: 9px Verdana, sans-serif;
+    text-shadow: 1px 1px 0 #000;
+    opacity: 0.85;
   }
-  a:hover .cover-emoji {
-    transform: scale(1.15) rotate(-6deg);
+  /* Orange digital-camera date stamp. */
+  .cover-stamp {
+    position: absolute !important;
+    right: 6px;
+    bottom: 3px;
+    color: #ff8a00;
+    font: bold clamp(9px, 4.5cqi, 15px) "Courier New", monospace;
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 2px #ff4d00, 1px 1px 0 #0006;
   }
-  .cover-label {
-    font-size: clamp(0.75rem, 3.2cqi, 1.1rem);
-    font-weight: 700;
-    letter-spacing: 0.05em;
+  /* On top of a post a drawn cover only needs to be a banner. */
+  .post-hero {
+    aspect-ratio: 16 / 9;
   }
-  .post-cover {
-    container-type: inline-size;
-  }
-  /* A drawn cover on top of a post only needs to be a banner. */
   .post-hero.post-cover--gen {
     aspect-ratio: 3 / 1;
   }
-  .post-hero.post-cover--gen .cover-emoji {
-    font-size: clamp(2.5rem, 8cqi, 4.5rem);
+  .post-hero.post-cover--gen .cover-wordart {
+    font-size: clamp(1.3rem, 6cqi, 3rem);
+  }
+  .post-hero.post-cover--gen .cover-face {
+    font-size: clamp(0.8rem, 2.6cqi, 1.3rem);
+  }
+  .post-hero.post-cover--gen .cover-deco {
+    font-size: clamp(0.7rem, 2cqi, 1rem);
   }
 </style>
