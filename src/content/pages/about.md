@@ -5,13 +5,11 @@ description: "Đạt là ai và blog này viết về gì."
 
 Chào bạn, cảm ơn đã ghé chơi.
 
-Tui là **Đạt**. Gọi tui là "lập trình viên" thì hơi chật, vì tui chưa bao giờ chịu ngồi yên một chỗ. Nói đúng nhất thì tui là dân **mê tech**.
+Tui là **Đạt**. Làm nghề gì hả? Câu này khó. Chỉ biết từ hồi còn mơ làm hacker tới giờ, tui chưa rời chữ **tech** được ngày nào. Đổi vai thì nhiều, đổi chữ thì không.
 
-Hồi đó tui ước làm hacker. Hâm mộ mấy anh em Anonymous lắm, mơ một ngày được ngồi gõ phím trong phòng tối, màn hình chữ xanh chạy rào rào cho ngầu. Hacker thì chưa thành, nhưng tui đi học **Networking Engineering** thật, coi như cũng bước được nửa chân vào nghề.
+Dạo này tui ngả sang **giáo dục**: đem tech vào lớp học, gieo vài hạt mầm rồi ngồi chờ coi hạt nào lên cây 🌱. Hạt nào lên thì tui khoe, hạt nào hư thì tui cũng ghi lại, để lần sau khỏi gieo sai chỗ.
 
-Sau nhiều năm lăn lộn, tui đã thử đủ vai: **tech founder**, **tech sales**, **tech consult**, và vài thứ khó gọi tên hơn. Đổi vai liên tục, nhưng vai nào cũng dính chữ "tech". Chạy đâu cũng không thoát.
-
-Blog **datng.me** là chỗ tui ghi lại mấy thứ học được dọc đường: web, VPS, self-hosting, AI, công cụ xài hằng ngày, và vài chuyện linh tinh khác. Mục đích chính là để tui tự tra lại khi quên. Bài nào giúp được bạn thì càng vui.
+Còn tui là ai, chắc đọc vài bài là bạn tự đoán ra. Đoán không ra cũng không sao, thứ đáng giữ là mấy bài viết. Blog **datng.me** là chỗ tui ghi lại những gì học được dọc đường: web, VPS, self-hosting, AI, công cụ xài hằng ngày, và vài chuyện linh tinh khác. Bài nào giúp được bạn thì tui vui.
 
 ## Liên hệ
 
