@@ -19,6 +19,7 @@ import Comments from "@/components/Comments.astro";
 import Newsletter from "@/components/Newsletter.astro";
 import ViewCounter from "@/components/ViewCounter.astro";
 import RelatedPosts from "@/components/RelatedPosts.astro";
+import PostCover from "@/components/PostCover.astro";
 import { readingTime } from "@/utils/readingTime";
 import { getRelatedPosts } from "@/utils/getRelatedPosts";
 import PostToc from "./_components/PostToc.astro";
@@ -111,6 +112,14 @@ if (!ogImageUrl && config.features.dynamicOgImage) {
   ogImageUrl = `${postUrl}/index.png`;
 }
 
+// Feature image on top, unless the same picture already opens the post body.
+// Built src looks like /_astro/name.HASH.ext (dev: /@fs/.../name.ext?...), so keep "name".
+const ogName =
+  typeof initOgImage === "object"
+    ? initOgImage.src.split("?")[0].split("/").pop()?.split(".")[0]
+    : undefined;
+const showHero = !(ogName && post.body?.slice(0, 1500).includes(`${ogName}.`));
+
 const ogImage = ogImageUrl
   ? new URL(ogImageUrl, Astro.url.origin).href
   : undefined;
@@ -172,6 +181,8 @@ const ogImage = ogImageUrl
       </span>
       <EditPost {hideEditPost} {post} class="max-sm:hidden" />
     </div>
+
+    {showHero && <PostCover post={post} class="post-hero mt-6" sizes="(min-width: 768px) 48rem, 100vw" eager />}
 
     <div class="post-body mt-8">
       <PostToc headings={tocHeadings} />

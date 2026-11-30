@@ -3,29 +3,63 @@ import type { CollectionEntry } from "astro:content";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { toTransitionName } from "@/utils/toTransitionName";
 import Datetime from "./Datetime.astro";
+import PostCover from "./PostCover.astro";
 
 type Props = {
   variant?: "h2" | "h3";
+  /** Show the feature image (Blog 360 entry style). Off for dense lists. */
+  cover?: boolean;
 } & CollectionEntry<"posts">;
 
-const { variant: Heading = "h2", id, data, filePath } = Astro.props;
-
+const { variant: Heading = "h2", cover = true, ...post } = Astro.props;
+const { id, data, filePath } = post;
 const { title, description, ...props } = data;
+const url = getPostUrl(id, filePath, Astro.currentLocale);
 ---
 
-<li class="my-6">
-  <a
-    href={getPostUrl(id, filePath, Astro.currentLocale)}
-    class:list={[
-      "text-accent inline-block text-lg font-medium",
-      "decoration-dashed underline-offset-4 hover:underline",
-      "focus-visible:no-underline focus-visible:underline-offset-0",
-    ]}
-  >
-    <Heading transition:name={toTransitionName(id)}>
-      {title}
-    </Heading>
-  </a>
-  <Datetime {...props} />
-  <p>{description}</p>
+<li class:list={["my-6", { "entry-card": cover }]}>
+  {
+    cover && (
+      <a href={url} class="entry-thumb" tabindex="-1" aria-hidden="true">
+        <PostCover post={post as CollectionEntry<"posts">} />
+      </a>
+    )
+  }
+  <div class="min-w-0">
+    <a
+      href={url}
+      class:list={[
+        "text-accent inline-block text-lg font-medium",
+        "decoration-dashed underline-offset-4 hover:underline",
+        "focus-visible:no-underline focus-visible:underline-offset-0",
+      ]}
+    >
+      <Heading transition:name={toTransitionName(id)}>
+        {title}
+      </Heading>
+    </a>
+    <Datetime {...props} />
+    <p>{description}</p>
+    {
+      cover && (
+        <a href={url} class="text-accent mt-1 inline-block text-sm font-semibold hover:underline">
+          Đọc tiếp »
+        </a>
+      )
+    }
+  </div>
 </li>
+
+<style is:global>
+  .entry-card {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 640px) {
+    .entry-card {
+      grid-template-columns: 12rem 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+  }
+</style>

@@ -89,7 +89,7 @@ const publishDate = (post: CollectionEntry<"posts">) =>
                           )
                       )
                       .map(data => (
-                        <Card {...data} />
+                        <Card cover={false} {...data} />
                       ))}
                   </ul>
                 </div>

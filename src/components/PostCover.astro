@@ -1,0 +1,138 @@
+---
+/**
+ * Feature image of a post. Uses `ogImage` when the post has one, otherwise
+ * draws a Blog 360-style cover (gradient + sparkles + emoji) so every entry
+ * gets a picture.
+ */
+import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import { getCategory } from "@/data/categories";
+
+type Props = {
+  post: CollectionEntry<"posts">;
+  class?: string;
+  /** Rendered widths hint for responsive images. */
+  sizes?: string;
+  eager?: boolean;
+};
+
+const { post, class: cls = "", sizes = "(min-width: 640px) 12rem, 100vw", eager = false } = Astro.props;
+const { ogImage, tags, category, title } = post.data;
+
+const TAG_EMOJI: [string[], string][] = [
+  [["hoai-niem", "web-archive", "facebook"], "📼"],
+  [["ai", "agent", "claude-code", "gemini"], "🤖"],
+  [["tam-linh", "ghi-chep"], "🔮"],
+  [["giao-duc", "ar", "realitech"], "🎓"],
+  [["home-lab", "proxmox", "digital-twin", "threejs"], "🏠"],
+  [["vps", "linux", "ssh", "nginx"], "🖥️"],
+  [["dns", "ten-mien"], "🌐"],
+  [["bao-mat"], "🔒"],
+  [["wordpress"], "📝"],
+  [["shibaqr", "side-project", "multicloud"], "🧪"],
+  [["astro", "blogging", "cloudflare"], "✍️"],
+  [["web-audio"], "🎵"],
+];
+
+const cat = getCategory(category);
+const emoji =
+  cat?.icon ?? TAG_EMOJI.find(([keys]) => tags.some(t => keys.includes(t)))?.[1] ?? "✨";
+const label = cat?.name ?? (tags[0] ?? "blog").replace(/-/g, " ");
+
+const PALETTES = [
+  ["#ff6fb5", "#8e5cff"],
+  ["#36d1dc", "#5b86e5"],
+  ["#f7971e", "#ffd200"],
+  ["#11998e", "#38ef7d"],
+  ["#fc5c7d", "#6a82fb"],
+  ["#ee0979", "#ff6a00"],
+  ["#8360c3", "#2ebf91"],
+];
+let h = 2166136261;
+for (const ch of post.id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+const [c1, c2] = PALETTES[h % PALETTES.length];
+const hasImage = typeof ogImage === "object" || (typeof ogImage === "string" && ogImage.trim() !== "");
+---
+
+<div class:list={["post-cover", cls, { "post-cover--gen": !hasImage }]} aria-hidden="true">
+  {
+    hasImage ? (
+      typeof ogImage === "object" ? (
+        <Image
+          src={ogImage}
+          alt=""
+          widths={[320, 640, 960]}
+          sizes={sizes}
+          loading={eager ? "eager" : "lazy"}
+          class="h-full w-full object-cover"
+        />
+      ) : (
+        <img src={ogImage as string} alt="" loading={eager ? "eager" : "lazy"} class="h-full w-full object-cover" />
+      )
+    ) : (
+      <div class="cover-gen" style={`--c1:${c1};--c2:${c2}`} title={title}>
+        <span class="cover-emoji">{emoji}</span>
+        <span class="cover-label">~*~ {label} ~*~</span>
+      </div>
+    )
+  }
+</div>
+
+<style is:global>
+  .post-cover {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    aspect-ratio: 16 / 9;
+    background: var(--color-muted, #eee);
+  }
+  .post-cover img {
+    transition: transform 0.3s;
+  }
+  a:hover .post-cover img,
+  .post-cover:hover img {
+    transform: scale(1.04);
+  }
+  .cover-gen {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    background:
+      radial-gradient(circle at 18% 25%, #fff9 0 2px, transparent 3px),
+      radial-gradient(circle at 78% 18%, #fff8 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 62% 78%, #fff9 0 2px, transparent 3px),
+      radial-gradient(circle at 30% 82%, #fff7 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 88% 60%, #fff8 0 1px, transparent 2px),
+      linear-gradient(135deg, var(--c1), var(--c2));
+    color: #fff;
+    text-shadow: 0 1px 2px #0005;
+  }
+  .cover-emoji {
+    font-size: clamp(2.25rem, 16cqi, 5.5rem);
+    line-height: 1;
+    filter: drop-shadow(0 2px 3px #0004);
+    transition: transform 0.3s;
+  }
+  a:hover .cover-emoji {
+    transform: scale(1.15) rotate(-6deg);
+  }
+  .cover-label {
+    font-size: clamp(0.75rem, 3.2cqi, 1.1rem);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .post-cover {
+    container-type: inline-size;
+  }
+  /* A drawn cover on top of a post only needs to be a banner. */
+  .post-hero.post-cover--gen {
+    aspect-ratio: 3 / 1;
+  }
+  .post-hero.post-cover--gen .cover-emoji {
+    font-size: clamp(2.5rem, 8cqi, 4.5rem);
+  }
+</style>
