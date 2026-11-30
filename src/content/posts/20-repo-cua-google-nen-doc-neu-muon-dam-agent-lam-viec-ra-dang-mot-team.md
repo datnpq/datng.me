@@ -2,13 +2,11 @@
 title: 20 repo của Google nên đọc nếu muốn đám agent làm việc ra dáng một team
 description: Tui recook lại một bài trên X liệt kê 20 repo GitHub của hệ Google cho ai đang chơi Gemini và Antigravity. Gom theo nhóm, ghi chú ngắn, và ba cái nên cài trước.
 pubDatetime: 2026-11-30T08:16:00+07:00
-modDatetime: ''
 tags:
   - ai
   - agent
   - gemini
   - github
-category: ''
 featured: false
 draft: false
 ogImage: ''
