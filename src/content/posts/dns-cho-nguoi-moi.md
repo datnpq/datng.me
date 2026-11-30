@@ -7,69 +7,64 @@ tags:
   - dns
   - ten-mien
   - cloudflare
-description: Mua tên miền xong rồi trỏ về đâu? Giải thích DNS bằng ví dụ thật, các loại bản ghi hay dùng, TTL, nút proxy của Cloudflare và cách kiểm tra bằng dig hoặc nslookup.
+description: "Mua tên miền xong rồi trỏ về đâu: nameserver, mấy loại bản ghi hay dùng, TTL, nút proxy của Cloudflare và cách kiểm tra bằng dig hoặc nslookup."
 ---
 
-Mua tên miền thì dễ, trỏ nó về đúng chỗ mới là bước nhiều người bị kẹt. Có khi kẹt cả buổi chỉ vì sửa bản ghi ở sai chỗ. Bài này đi từ khái niệm tới cách kiểm tra, đủ để bạn tự trỏ tên miền về VPS hay một dịch vụ bất kỳ.
+`datng.me` không có server nào để trỏ. Nó được gắn thẳng vào Cloudflare Workers bằng tính năng Custom Domain, Cloudflare tự tạo bản ghi và cấp chứng chỉ HTTPS. Trỏ tên miền về một cái VPS thì khác, và đó là chỗ người ta hay kẹt, có khi cả buổi chỉ vì sửa bản ghi ở sai chỗ. Bài này tui đi từ khái niệm tới cách kiểm tra, đủ để bạn tự trỏ tên miền về VPS hay một dịch vụ bất kỳ.
 
 ## DNS là cuốn danh bạ
 
-Máy tính nói chuyện với nhau bằng địa chỉ IP, như `203.0.113.10`. Người thì nhớ tên, như `datng.me`. **DNS** (Domain Name System) là hệ thống tra từ tên ra IP và một số thông tin khác.
+Máy tính nói chuyện với nhau bằng địa chỉ IP, như `203.0.113.10`. Người thì nhớ tên, như `datng.me`. DNS (Domain Name System) là hệ thống tra từ tên ra IP, kèm vài thông tin khác.
 
-Khi bạn gõ `datng.me` vào trình duyệt, máy bạn hỏi một DNS resolver (của nhà mạng, hoặc `1.1.1.1`, `8.8.8.8`). Resolver đi hỏi tiếp cho tới khi gặp **máy chủ DNS có thẩm quyền** của tên miền đó, lấy câu trả lời về và nhớ (cache) trong một khoảng thời gian.
+Gõ `datng.me` vào trình duyệt thì máy bạn hỏi một DNS resolver (của nhà mạng, hoặc `1.1.1.1`, `8.8.8.8`). Resolver đi hỏi tiếp cho tới khi gặp máy chủ DNS có thẩm quyền của tên miền đó, lấy câu trả lời về và nhớ (cache) trong một khoảng thời gian.
 
-## Hai chỗ khác nhau: nơi mua tên miền và nơi quản lý DNS
+## Chỗ mua tên miền và chỗ sửa DNS có thể là hai công ty
 
 Đây là chỗ hay nhầm nhất.
 
-- **Nhà đăng ký (registrar)** là nơi bạn mua và gia hạn tên miền.
-- **Nameserver** là nơi giữ các bản ghi DNS, tức là nơi bạn thật sự sửa A, CNAME, MX...
+- **Nhà đăng ký (registrar)** là nơi mua và gia hạn tên miền.
+- **Nameserver** là nơi giữ các bản ghi DNS, tức là nơi thật sự sửa A, CNAME, MX.
 
-Hai việc này có thể ở hai công ty khác nhau. Ví dụ: mua tên miền ở nhà đăng ký A, nhưng đổi nameserver sang Cloudflare. Từ lúc đó, **mọi bản ghi phải sửa trên Cloudflare**. Sửa ở trang quản lý DNS của nhà đăng ký A sẽ không có tác dụng gì, và đây là lý do của rất nhiều câu hỏi "sao tôi sửa rồi mà không ăn".
+Ví dụ: mua tên miền ở nhà đăng ký A, rồi đổi nameserver sang Cloudflare. Từ lúc đó **mọi bản ghi phải sửa trên Cloudflare**. Sửa ở trang quản lý DNS của nhà đăng ký A thì không có tác dụng, và đó là gốc của rất nhiều câu "sửa rồi mà sao không ăn".
 
 Muốn biết tên miền đang dùng nameserver nào thì xem phần kiểm tra ở cuối bài.
 
-## Các loại bản ghi hay dùng
+## Năm loại bản ghi hay dùng
 
 | Loại | Trỏ tới | Dùng khi | Ví dụ |
 | --- | --- | --- | --- |
-| **A** | Địa chỉ IPv4 | Trỏ tên miền về VPS | `@ → 203.0.113.10` |
-| **AAAA** | Địa chỉ IPv6 | Như A, nhưng cho IPv6 | `@ → 2001:db8::10` |
-| **CNAME** | Một tên miền khác | Trỏ subdomain sang dịch vụ có sẵn | `www → datng.me` |
-| **MX** | Máy chủ nhận email | Dùng email theo tên miền | `@ → mx.nha-cung-cap-mail.com` (ưu tiên 10) |
-| **TXT** | Một đoạn chữ | Xác minh tên miền, SPF/DKIM cho email | `@ → "v=spf1 include:... ~all"` |
+| A | Địa chỉ IPv4 | Trỏ tên miền về VPS | `@ → 203.0.113.10` |
+| AAAA | Địa chỉ IPv6 | Như A, nhưng cho IPv6 | `@ → 2001:db8::10` |
+| CNAME | Một tên miền khác | Trỏ subdomain sang dịch vụ có sẵn | `www → datng.me` |
+| MX | Máy chủ nhận email | Dùng email theo tên miền | `@ → mx.nha-cung-cap-mail.com` (ưu tiên 10) |
+| TXT | Một đoạn chữ | Xác minh tên miền, SPF/DKIM cho email | `@ → "v=spf1 include:... ~all"` |
 
-Vài quy ước:
+`@` nghĩa là chính tên miền gốc (`datng.me`). `www` nghĩa là `www.datng.me`.
 
-- `@` nghĩa là chính tên miền gốc (`datng.me`). `www` nghĩa là `www.datng.me`.
-- **CNAME không được nằm chung tên với bản ghi khác.** Theo chuẩn, tên gốc `@` luôn có sẵn bản ghi NS và SOA, nên không đặt CNAME ở `@` được. Cloudflare xử lý chuyện này bằng "CNAME flattening": bạn vẫn nhập CNAME ở `@`, nó tự đổi thành IP khi trả lời. Nhiều nhà cung cấp DNS khác không có tính năng này.
-- MX và TXT dùng cho email. Đổi nameserver mà quên chép hai loại này sang thì email theo tên miền sẽ ngừng nhận thư.
+CNAME thì có luật riêng: nó không được nằm chung tên với bản ghi nào khác. Tên gốc `@` theo chuẩn luôn có sẵn bản ghi NS và SOA, nên không đặt CNAME ở `@` được. Cloudflare lách chuyện này bằng "CNAME flattening": vẫn nhập CNAME ở `@`, nó tự đổi thành IP khi trả lời. Nhiều nhà cung cấp DNS khác không có tính năng này.
 
-## TTL: vì sao "sửa rồi mà chưa thấy"
+MX và TXT là của email. Đổi nameserver mà quên chép hai loại này sang thì email theo tên miền ngừng nhận thư mà không báo gì.
 
-Mỗi bản ghi có **TTL** (time to live): số giây mà resolver được phép nhớ câu trả lời. TTL 3600 thì trong tối đa 1 tiếng, có người vẫn nhận IP cũ.
+## Sửa rồi mà chưa thấy thì thường là do TTL
 
-Mẹo khi sắp chuyển server: hạ TTL xuống 300 (5 phút) từ một ngày trước, đổi IP, chạy ổn rồi thì nâng TTL lên lại.
+Mỗi bản ghi có TTL (time to live): số giây resolver được phép nhớ câu trả lời. TTL 3600 thì trong tối đa 1 tiếng, vẫn có người nhận IP cũ.
 
-Riêng việc **đổi nameserver** thì chậm hơn nhiều, có thể mất vài tiếng tới một ngày, vì phải chờ thông tin cập nhật lên cấp quản lý đuôi tên miền (`.me`, `.com`...).
+Sắp chuyển server thì hạ TTL xuống 300 (5 phút) từ một ngày trước, đổi IP, chạy ổn rồi nâng TTL lên lại.
 
-## Đám mây cam của Cloudflare
+Riêng đổi nameserver thì chậm hơn nhiều, có thể mất vài tiếng tới một ngày, vì phải chờ thông tin cập nhật lên cấp quản lý đuôi tên miền (`.me`, `.com`...).
+
+## Đám mây cam chỉ dành cho web
 
 Trên Cloudflare, cạnh mỗi bản ghi A, AAAA, CNAME có một nút đám mây:
 
-- **Cam (Proxied):** người dùng kết nối tới Cloudflare, rồi Cloudflare mới kết nối tới server của bạn. Bạn có thêm HTTPS, cache, chống DDoS, và **IP thật của server bị giấu đi**.
-- **Xám (DNS only):** Cloudflare chỉ trả lời DNS như mọi nhà cung cấp khác, người dùng kết nối thẳng tới IP của bạn.
+- **Cam (Proxied):** người dùng kết nối tới Cloudflare, rồi Cloudflare mới kết nối tới server. Được thêm HTTPS, cache, chống DDoS, và IP thật của server bị giấu đi.
+- **Xám (DNS only):** Cloudflare chỉ trả lời DNS như mọi nhà cung cấp khác, người dùng kết nối thẳng tới IP của server.
 
-Bật cam chỉ có tác dụng với **web** (HTTP/HTTPS). Với những thứ khác thì dùng bản ghi xám:
-
-- SSH vào server qua tên miền: tạo một bản ghi xám riêng, ví dụ `ssh.ten-mien.com`, hoặc SSH thẳng bằng IP.
-- Bản ghi trỏ tới máy chủ email thì luôn để xám.
-
-Blog này thì không có server nào để trỏ cả. `datng.me` được gắn thẳng vào Cloudflare Workers bằng tính năng Custom Domain, Cloudflare tự tạo bản ghi và cấp chứng chỉ HTTPS.
+Bật cam chỉ có tác dụng với web (HTTP/HTTPS). Mấy thứ khác thì để xám. Muốn SSH vào server qua tên miền thì tạo một bản ghi xám riêng, ví dụ `ssh.ten-mien.com`, hoặc SSH thẳng bằng IP. Bản ghi trỏ tới máy chủ email thì luôn để xám.
 
 ## Kiểm tra bằng `dig` hoặc `nslookup`
 
-macOS và Linux có `dig`. Windows có `nslookup`, hoặc dùng `Resolve-DnsName` trong PowerShell.
+macOS và Linux có `dig`. Windows có `nslookup`, hoặc `Resolve-DnsName` trong PowerShell.
 
 ```bash
 # Tên miền đang dùng nameserver nào?
@@ -90,15 +85,8 @@ nslookup -type=NS datng.me
 Resolve-DnsName datng.me -Type A -Server 1.1.1.1
 ```
 
-Nếu `1.1.1.1` đã trả IP mới mà trình duyệt vẫn vào chỗ cũ, khả năng cao là máy bạn còn cache. Trên Windows chạy `ipconfig /flushdns`, rồi mở lại trình duyệt.
+`1.1.1.1` đã trả IP mới mà trình duyệt vẫn vào chỗ cũ thì khả năng cao là máy bạn còn cache. Trên Windows chạy `ipconfig /flushdns`, rồi mở lại trình duyệt.
 
-Bản ghi A có IP của Cloudflare (thường bắt đầu bằng `104.` hoặc `172.`) thay vì IP VPS của bạn? Đó là bình thường khi bật đám mây cam.
+Bản ghi A ra IP của Cloudflare (thường bắt đầu bằng `104.` hoặc `172.`) thay vì IP VPS thì cũng đừng hoảng. Đám mây cam đang bật, nó trả IP của nó là đúng.
 
-## Tóm tắt
-
-1. Biết rõ nameserver đang ở đâu thì mới sửa bản ghi ở đó.
-2. Trỏ về VPS dùng **A**, trỏ sang dịch vụ khác dùng **CNAME**, email cần **MX** và **TXT**.
-3. Chưa thấy thay đổi thì nghĩ tới TTL và cache trước.
-4. Đám mây cam chỉ dành cho web. SSH và email để xám.
-
-Bài sau trong mục **Web server**: cài Nginx trên VPS và bật HTTPS miễn phí cho tên miền vừa trỏ.
+Bài sau dùng luôn tên miền vừa trỏ: cài Nginx, WordPress và bật HTTPS miễn phí — [Cài WordPress trên VPS](/posts/cai-wordpress-tren-vps-nginx/).

@@ -1,38 +1,35 @@
 ---
-title: Xin chào! Blog datng.me chính thức lên sóng
+title: Bài đầu tiên trên datng.me
 pubDatetime: 2026-11-06T09:00:00+07:00
 featured: true
 draft: false
 tags:
   - blogging
-description: Bài đầu tiên trên datng.me — vì sao mình lập blog, viết về gì, và cách blog này được dựng bằng Astro + Cloudflare.
+description: Tui lập blog này làm sổ tay cho chính tui. Viết về web, hạ tầng, AI và đồ nghề linh tinh, dựng bằng Astro và chạy trên Cloudflare.
 ---
 
-Chào bạn, mình là Đạt. Đây là bài viết đầu tiên trên blog **datng.me**.
+Năm 2008 tui dựng teenstyle9x.info, hồi còn đi học. Cùng thời đó có một blog Yahoo! 360. Năm 2010 dựng a12nct.tk, cái forum cho lớp. Giờ thêm một chỗ nữa, là chỗ này. Chuyện mấy chỗ cũ tui kể riêng trong [Từ teenstyle9x.info tới datng.me](/posts/hanh-trinh-lam-web-tu-2008/).
 
-## Vì sao lại lập blog?
+## Chỗ này trước hết là sổ tay của tui
 
-Mình học được rất nhiều thứ mỗi ngày, nhưng nếu không ghi lại thì vài tháng sau lại quên sạch. Blog này trước hết là **sổ tay của chính mình**: ghi lại cách giải quyết một vấn đề, cấu hình một công cụ, hay một bài học rút ra sau khi làm sai.
+Ngày nào tui cũng học thêm được ít thứ, mà không ghi lại thì vài tháng sau quên sạch. Nên blog này để ghi: cách gỡ một vấn đề, cách cấu hình một công cụ, hay bài học sau một lần làm trật.
 
-Nếu những ghi chép đó giúp được ai đó đang tìm kiếm trên Google thì càng tốt.
+Ai tìm trên Google mà lọt vô đây rồi thấy có ích thì càng tốt.
 
-## Blog sẽ viết về gì?
+## Viết về web, hạ tầng và AI
 
-- Web development: Astro, TypeScript, và những thứ mình dùng hằng ngày
-- Self-hosting và hạ tầng: Cloudflare, VPS, Docker, mạng nhà
-- AI và LLM: dùng AI để làm việc hiệu quả hơn
-- Công cụ và mẹo vặt linh tinh
+Chủ yếu là web với Astro, TypeScript, và self-hosting trên Cloudflare, VPS, Docker, mạng trong nhà. Thêm AI và LLM theo hướng xài cho làm việc đỡ cực, cộng mấy món công cụ, mẹo vặt gặp đâu ghi đó.
 
-## Blog này được dựng thế nào?
+## Blog dựng bằng Astro, không có server
 
-Blog dùng [Astro](https://astro.build/) với theme [AstroPaper](https://github.com/satnaing/astro-paper), viết bài bằng Markdown trong VS Code, push lên GitHub và để Cloudflare tự build và deploy. Không server, không database, không phải lo cập nhật plugin.
+Blog chạy [Astro](https://astro.build/) với theme [AstroPaper](https://github.com/satnaing/astro-paper). Tui viết Markdown trong VS Code, push lên GitHub, Cloudflare tự build và deploy. Không server, không database, không có plugin nào bắt cập nhật.
 
-Quy trình viết bài đơn giản:
+Viết một bài mới thì vầy:
 
 1. Tạo file `.md` trong `src/content/posts/`
 2. Viết bài
 3. `git push`
 
-Xong. Mình sẽ có một bài riêng chia sẻ chi tiết cách dựng blog này.
+Cách dựng chi tiết tui để riêng một bài: [Dựng blog cá nhân với Astro và Cloudflare](/posts/dung-blog-astro-cloudflare/).
 
-Cảm ơn bạn đã ghé thăm!
+Chỗ thứ tư.

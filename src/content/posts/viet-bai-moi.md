@@ -6,20 +6,20 @@ category: web-tinh-serverless
 tags:
   - blogging
   - astro
-description: Ghi chú nhanh cho chính mình về frontmatter, ảnh, code block và cách đăng bài nháp.
+description: Ghi chú cho chính tui về frontmatter, ảnh, code block và bài nháp.
 ---
 
-Ghi chú nhanh để sau này không phải tra lại.
+Ghi chú này viết cho tui. Lần sau quên thì mở ra coi, đỡ phải lục lại docs.
 
 ## Tạo file
 
-Tạo file mới trong `src/content/posts/`, tên file chính là slug của bài:
+Tạo file mới trong `src/content/posts/`. Tên file chính là slug của bài:
 
 ```
 src/content/posts/ten-bai-viet.md
 ```
 
-## Frontmatter
+## Frontmatter tui hay dùng
 
 ```yaml
 ---
@@ -36,17 +36,17 @@ description: Mô tả ngắn, hiện ở danh sách bài và thẻ meta.
 
 ## Ảnh
 
-Để ảnh trong `src/assets/images/` rồi dùng:
+Để ảnh trong `src/assets/images/` rồi gọi:
 
 ```md
 ![Mô tả ảnh](@/assets/images/ten-anh.jpg)
 ```
 
-Astro sẽ tự tối ưu và sinh ảnh WebP.
+Astro tự tối ưu và sinh ảnh WebP.
 
 ## Code block
 
-Hỗ trợ tên file, highlight dòng và diff:
+Ghi được tên file, highlight dòng và diff:
 
 ```ts title="example.ts" {2}
 const a = 1;
@@ -65,3 +65,5 @@ git add .
 git commit -m "post: tên bài"
 git push
 ```
+
+Vậy thôi.

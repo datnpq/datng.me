@@ -7,22 +7,14 @@ tags:
   - astro
   - cloudflare
   - web-development
-description: Ghi chép cách mình dựng datng.me bằng Astro + AstroPaper, deploy lên Cloudflare Workers và trỏ tên miền riêng.
+description: Tui dựng datng.me bằng Astro và AstroPaper, deploy lên Cloudflare Workers, trỏ tên miền riêng. Ghi lại từng bước để lần sau không phải mò.
 ---
 
-Bài này ghi lại các bước mình đã làm để dựng blog này. Mục tiêu: **không server, không database, viết bài bằng Markdown**.
+Tui muốn một cái blog không server, không database, viết bài bằng Markdown. Bài này ghi lại các bước tui đã làm để có nó.
 
-## Stack
+Stack: Astro + AstroPaper, tìm kiếm bằng Pagefind chạy phía client, host trên Cloudflare Workers dạng static assets, bài là file Markdown trong Git.
 
-| Thành phần | Lựa chọn                              |
-| ---------- | ------------------------------------- |
-| Framework  | Astro                                 |
-| Theme      | AstroPaper                            |
-| Tìm kiếm   | Pagefind (chạy hoàn toàn phía client) |
-| Hosting    | Cloudflare Workers (static assets)    |
-| Nội dung   | Markdown trong Git                    |
-
-## Bước 1: Khởi tạo project
+## Clone AstroPaper về rồi cắt git cũ
 
 ```bash
 git clone --depth 1 https://github.com/satnaing/astro-paper datng.me
@@ -31,9 +23,9 @@ rm -rf .git
 npm install
 ```
 
-## Bước 2: Cấu hình
+## Cấu hình site nằm trong astro-paper.config.ts
 
-Mọi thứ về site nằm trong `astro-paper.config.ts`: tên, mô tả, ngôn ngữ, múi giờ, mạng xã hội.
+Tên, mô tả, ngôn ngữ, múi giờ, mạng xã hội đều ở đây.
 
 ```ts title="astro-paper.config.ts"
 site: {
@@ -44,19 +36,19 @@ site: {
 }
 ```
 
-Giao diện tiếng Việt thì thêm file `src/i18n/lang/vi.ts` và đổi `locales` trong `astro.config.ts`.
+Muốn giao diện tiếng Việt thì thêm file `src/i18n/lang/vi.ts` và đổi `locales` trong `astro.config.ts`.
 
-## Bước 3: Chạy thử
+Chạy thử:
 
 ```bash
 npm run dev
 ```
 
-Mở `http://localhost:4321` để xem.
+Mở `http://localhost:4321` là thấy.
 
-## Bước 4: Deploy lên Cloudflare
+## Deploy lên Cloudflare bằng wrangler
 
-Tạo file `wrangler.jsonc`:
+Tạo `wrangler.jsonc`:
 
 ```jsonc title="wrangler.jsonc"
 {
@@ -66,21 +58,17 @@ Tạo file `wrangler.jsonc`:
 }
 ```
 
-Rồi:
+Rồi build và đẩy lên:
 
 ```bash
 npm run build
 npx wrangler deploy
 ```
 
-Sau đó vào Cloudflare Dashboard → Workers → Settings → Domains & Routes → thêm `datng.me`. Vì tên miền đã nằm trên Cloudflare DNS nên chỉ vài phút là xong.
+Sau đó vô Cloudflare Dashboard → Workers → Settings → Domains & Routes → thêm `datng.me`. Tên miền vốn nằm sẵn trên Cloudflare DNS nên vài phút là xong.
 
-## Bước 5: Tự động build khi push
+## Từ giờ chỉ cần git push
 
-Kết nối repo GitHub với Workers Builds trong Dashboard. Từ đó mỗi lần `git push` là Cloudflare tự build và deploy bản mới.
+Trong Dashboard, nối repo GitHub với Workers Builds. Từ đó mỗi lần `git push` là Cloudflare tự build và deploy bản mới.
 
-## Việc còn lại
-
-- Thêm hệ thống bình luận
-- Tối ưu ảnh với Cloudflare R2 + Image Transformations
-- Viết thêm bài!
+Còn thiếu bình luận, ảnh thì tính dời qua R2 với Image Transformations. Còn lại là viết.
